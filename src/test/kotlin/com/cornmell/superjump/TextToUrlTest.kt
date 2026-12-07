@@ -61,6 +61,22 @@ class TextToUrlTest {
     }
 
     @Test
+    fun `converts IPv4 addresses to whatismyipaddress`() {
+        assertEquals(
+            "https://whatismyipaddress.com/ip/192.168.1.1",
+            textToUrl.toUrl("", 1, 1, "Server address: 192.168.1.1")
+        )
+    }
+
+    @Test
+    fun `converts MAC addresses to maclookup`() {
+        assertEquals(
+            "https://maclookup.app/search/result?mac=00:1A:2B:3C:4D:5E",
+            textToUrl.toUrl("", 1, 1, "Interface MAC: 00:1A:2B:3C:4D:5E")
+        )
+    }
+
+    @Test
     fun `returns a calendar https url in the middle of text`() {
         assertEquals(
             "https://calendar.google.com/calendar/u/0/r",

@@ -5,6 +5,29 @@ import org.junit.Test
 
 class SuperJumpSettingsTest {
     @Test
+    fun `new jumpers are inserted before the last jumper and added only once`() {
+        val macAddress = SuperJumpSettings.defaultJumpers().first { it.name == "MAC Address" }
+        val ipAddress = SuperJumpSettings.defaultJumpers().first { it.name == "IP Address" }
+        val existing = SuperJumpSettings.defaultJumpers().first { it.name == "URL" }
+        val last = SuperJumpSettings.defaultJumpers().last()
+
+        assertEquals(
+            listOf(existing, ipAddress, last),
+            SuperJumpSettings.addNewJumper(listOf(existing, last), "IP Address"),
+        )
+        assertEquals(
+            listOf(existing, ipAddress, macAddress, last),
+            listOf("IP Address", "MAC Address").fold(listOf(existing, last)) { current, name ->
+                SuperJumpSettings.addNewJumper(current, name)
+            },
+        )
+        assertEquals(
+            listOf(existing, ipAddress, last),
+            SuperJumpSettings.addNewJumper(listOf(existing, ipAddress, last), "IP Address"),
+        )
+    }
+
+    @Test
     fun `enabled flag of every jumper is carried into the runtime jumper`() {
         val defaults = SuperJumpSettings.defaultJumpers()
 

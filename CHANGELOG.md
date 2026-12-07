@@ -4,6 +4,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## 1.1.2
+
+### Added
+* IP address matching in jumpers
+* MAC address matching in jumpers
+
 ## 1.1.1
 
 ### Fixed

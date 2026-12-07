@@ -6,6 +6,7 @@ import com.intellij.openapi.components.SerializablePersistentStateComponent
 import com.intellij.openapi.components.Service
 import com.intellij.openapi.components.State
 import com.intellij.openapi.components.Storage
+import com.intellij.openapi.diagnostic.thisLogger
 import kotlinx.serialization.Serializable
 
 @Service
@@ -53,7 +54,7 @@ class SuperJumpSettings : SerializablePersistentStateComponent<SuperJumpSettings
     }
 
     companion object {
-        private const val CURRENT_VERSION = 1
+        private const val CURRENT_VERSION = 2
 
         private val defaultRuntime: List<Jumper> by lazy { toRuntimeJumpers(defaultJumpers()) }
 
@@ -82,9 +83,37 @@ class SuperJumpSettings : SerializablePersistentStateComponent<SuperJumpSettings
                 }.getOrNull()
             }
 
-        /** Add one step per version here when defaults change (e.g. append newly added default jumpers by name). */
-        private fun migrate(state: State): State =
-            if (state.version >= CURRENT_VERSION) state else state.copy(version = CURRENT_VERSION)
+        /** Add one step per version here when defaults change. */
+        private fun migrate(state: State): State {
+            val jumpers =
+                if (state.version < 2) {
+                    val migrated = listOf("IP Address", "MAC Address").fold(state.jumpers) { current, name ->
+                        addNewJumper(current, name)
+                    }
+                    if (migrated != state.jumpers) {
+                        thisLogger().warn("Migrating SuperJumpSettings to version 2: adding IP Address and MAC Address jumpers")
+                    }
+                    migrated
+                } else {
+                    state.jumpers
+                }
+
+            return state.copy(jumpers = jumpers, version = CURRENT_VERSION)
+        }
+
+        internal fun addNewJumper(jumpers: List<JumperState>, name: String): List<JumperState> {
+            if (jumpers.any { it.name.equals(name, ignoreCase = true) }) {
+                return jumpers
+            }
+
+            val newJumper = defaultJumpers().first { it.name.equals(name, ignoreCase = true) }
+            val insertionIndex = (jumpers.size - 1).coerceAtLeast(0)
+            return buildList {
+                addAll(jumpers.take(insertionIndex))
+                add(newJumper)
+                addAll(jumpers.drop(insertionIndex))
+            }
+        }
 
         fun getInstance(): SuperJumpSettings =
             ApplicationManager
@@ -143,6 +172,18 @@ class SuperJumpSettings : SerializablePersistentStateComponent<SuperJumpSettings
                     name = "Repository",
                     regex = """(?<![A-Za-z0-9_.-])([A-Za-z0-9][A-Za-z0-9_.-]*/[A-Za-z0-9_.-]+)""",
                     url = $$"https://github.com/$1",
+                ),
+                JumperState(
+                    enabled = true,
+                    name = "IP Address",
+                    regex = """(?<![0-9A-Za-z.])((?:25[0-5]|2[0-4][0-9]|1?[0-9]{1,2})(?:\.(?:25[0-5]|2[0-4][0-9]|1?[0-9]{1,2})){3})(?![0-9A-Za-z.])""",
+                    url = $$"https://whatismyipaddress.com/ip/$1",
+                ),
+                JumperState(
+                    enabled = true,
+                    name = "MAC Address",
+                    regex = """(?<![0-9A-Fa-f])((?:[0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}|(?:[0-9A-Fa-f]{4}\.){2}[0-9A-Fa-f]{4})(?![0-9A-Fa-f])""",
+                    url = $$"https://maclookup.app/search/result?mac=$1",
                 ),
                 JumperState(
                     enabled = true,

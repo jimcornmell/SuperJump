@@ -3,6 +3,8 @@
 * A URL:                   https://plugins.jetbrains.com/plugin/34717-superjump
 * A URL:                   https://jimscosmos.com/superjump-a-jetbrains-plugin/
 * A URL:                   [My Home Setup](https://jimscosmos.com/code/)
+* An IP address:           8.8.8.8  - 74.82.42.42 - 185.228.168.9 - 208.67.222.222 - 64.6.64.6 - 185.222.222.222
+* A MAC address:           98:FE:54:3C:4D:5E
 * A CVE:                   CVE-2021-44228
 * A colour:                #ff0000
 * A colour:                #FFCC00

@@ -5,7 +5,7 @@ To release:
 * Commit everything:
 
 ```bash
-gcam "vx.y.z Some description"
+gcam "v1.1.2 Added new jumpers for IP and MAC addresses"
 ```
 
 * Tidy commits:
@@ -17,7 +17,7 @@ grb -i --root
 * Add a tag:
 
 ```bash
-gta v1.1.1 -m "Bug fix"
+gta v1.1.2 -m "Added new jumpers for IP and MAC addresses"
 ```
 
 * Push:
