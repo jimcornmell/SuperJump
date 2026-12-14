@@ -5,10 +5,10 @@ To release:
 * Commit everything:
 
 ```bash
-gcam "v1.1.2 Added new jumpers for IP and MAC addresses"
+gcam "v1.1.3 Added new jumpers for Latitude and Longitude"
 ```
 
-* Tidy commits:
+* Tidy commits (optional):
 
 ```bash
 grb -i --root
@@ -17,7 +17,7 @@ grb -i --root
 * Add a tag:
 
 ```bash
-gta v1.1.2 -m "Added new jumpers for IP and MAC addresses"
+gta v1.1.3 -m "Added new jumpers for Latitude and Longitude"
 ```
 
 * Push:

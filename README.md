@@ -15,24 +15,26 @@
 # **SuperJump**
 
 <!-- TOC -->
+
 * [**SuperJump**](#superjump)
 * [A Demo of SuperJump](#a-demo-of-superjump)
 * [Example of usage:](#example-of-usage)
-  * [**SuperJumpGit**](#superjumpgit)
-  * [**SuperJump**](#superjump-1)
-  * [**Markdown code blocks**](#markdown-code-blocks)
+    * [**SuperJumpGit**](#superjumpgit)
+    * [**SuperJump**](#superjump-1)
+    * [**Markdown code blocks**](#markdown-code-blocks)
 * [Requirements](#requirements)
 * [Contributing](#contributing)
 * [Installation](#installation)
 * [Configuration](#configuration)
-  * [Urls](#urls)
+    * [Urls](#urls)
 * [Keyboard shortcuts:](#keyboard-shortcuts)
-  * [IntelliJ IDEA](#intellij-idea)
-  * [IdeaVim](#ideavim)
+    * [IntelliJ IDEA](#intellij-idea)
+    * [IdeaVim](#ideavim)
 * [Building](#building)
 * [Feedback](#feedback)
 * [Changelog](#changelog)
 * [License](#license)
+
 <!-- TOC -->
 
 > [!note]
@@ -106,9 +108,22 @@ shows some examples of what **SuperJump** can do:
 | `org.eclipse.jdt:junit` (in a Gradle file)                                        | Jump to the Maven dependency with no version                     | https://central.sonatype.com/artifact        | https://central.sonatype.com/artifact/org.eclipse.jdt/junit                      |
 | `#ff0000`                                                                         | This looks like a colour so jump to some information             | https://www.colorhexa.com                    | https://www.colorhexa.com/ff0000                                                 |
 | `#FFCC00`                                                                         | This looks like a colour so jump to some information             | https://www.colorhexa.com                    | https://www.colorhexa.com/ffcc00                                                 |
+| `SW1A 1AA`                                                                        | Jump to the UK postcode in Google Maps                           | https://www.google.com/maps?q                | https://www.google.com/maps?q=SW1A%201AA                                         |
+| `90210`                                                                           | Jump to the US ZIP code in Google Maps                           | https://www.google.com/maps?q                | https://www.google.com/maps/search/?api=1&query=90210%2C+USA                     |
+| `51.5074, -0.1278`                                                                | Jump to the latitude and longitude in Google Maps                | https://www.google.com/maps?q                | https://www.google.com/maps?q=51.5074,-0.1278                                    |
 | `DJ-1234`                                                                         | Jump to the Jira ticket DJ-1234 in your configured Jira instance | https://somecompanyname.atlassian.net/browse | https://somecompanyname.atlassian.net/browse/DJ-1234                             |
 | `jimcornmell/lvim`                                                                | Jump to the GitHub repository `jimcornmell/lvim`                 | https://github.com                           | https://github.com/jimcornmell/lvim                                              |
 | `ls` (in a shell file)                                                            | This looks like a command so jump to documentation for it.       | https://tldr.inbrowser.app/pages/common      | https://tldr.inbrowser.app/pages/common/ls                                       |
+
+> [!note]
+> Note that Google Maps uses a different URL format for US ZIP codes than it does for UK postcodes. For US ZIP codes,
+> the URL uses the `search` endpoint, with `, USA` appended to the query to avoid ambiguity with UK postcodes.
+>
+> I recommend keeping the default Google Maps URL for US ZIP codes, although you can change this in the settings if you
+> prefer. This is necessary because Google Maps doesn't provide a dedicated endpoint for US ZIP codes, making the `search`
+> endpoint the most practical option.
+>
+> Of course, you're not obliged to use Google Maps at all if you'd prefer an alternative.
 
 This is just a small sample of what **SuperJump** can do. You can configure the plugin to jump to any URL you want,
 see <kbd>Settings/Preferences</kbd> > <kbd>Tools</kbd> > <kbd>SuperJump</kbd>
@@ -193,8 +208,8 @@ Please share your ideas for URL Jump patterns.
 The defaults should work for most users, but you can configure the plugin to your liking.
 
 There is one exception, if you want to jump to a jira ticket you need to configure the url for your jira instance.
-Then you can set the url for your jira instance in the <kbd>Jira URL</kbd> field. Highlighted in the image above.
-**Of course the Jira URL could link to any other ticketing system you use.**
+Then you can set the url for your jira instance in the <kbd>Jira URL</kbd> field. Highlighted in the image above. **Of
+course the Jira URL could link to any other ticketing system you use.**
 
 ## Urls
 

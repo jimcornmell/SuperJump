@@ -28,6 +28,20 @@ class SuperJumpSettingsTest {
     }
 
     @Test
+    fun `postcode and ZIP jumpers are present in the defaults`() {
+        val defaults = SuperJumpSettings.defaultJumpers()
+
+        assertEquals(
+            "https://www.google.com/maps?q=$1",
+            defaults.first { it.name == "UK Postcode" }.url,
+        )
+        assertEquals(
+            "https://www.google.com/maps?q=$1",
+            defaults.first { it.name == "US ZIP Code" }.url,
+        )
+    }
+
+    @Test
     fun `enabled flag of every jumper is carried into the runtime jumper`() {
         val defaults = SuperJumpSettings.defaultJumpers()
 
