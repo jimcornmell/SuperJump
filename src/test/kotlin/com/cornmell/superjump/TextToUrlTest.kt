@@ -77,6 +77,72 @@ class TextToUrlTest {
     }
 
     @Test
+    fun `converts UK postcodes to Google Maps`() {
+        assertEquals(
+            "https://www.google.com/maps?q=SW1A%201AA",
+            textToUrl.toUrl("", 1, 1, "SW1A 1AA"),
+        )
+        assertEquals(
+            "https://www.google.com/maps?q=m1%201ae",
+            textToUrl.toUrl("", 1, 1, "Office postcode: m1 1ae"),
+        )
+    }
+
+    @Test
+    fun `converts US ZIP codes to Google Maps`() {
+        assertEquals(
+            "https://www.google.com/maps/search/?api=1&query=90210%2C+USA",
+            textToUrl.toUrl("", 1, 1, "90210"),
+        )
+        assertEquals(
+            "https://www.google.com/maps/search/?api=1&query=10001-1234%2C+USA",
+            textToUrl.toUrl("", 1, 1, "Mail to 10001-1234"),
+        )
+    }
+
+    @Test
+    fun `converts all EXAMPLE latitude and longitude formats to Google Maps`() {
+        val examples = listOf(
+            "51.5074, -0.1278" to "https://www.google.com/maps?q=51.5074,-0.1278",
+            "51.5074,-0.1278" to "https://www.google.com/maps?q=51.5074,-0.1278",
+            "51.5074 -0.1278" to "https://www.google.com/maps?q=51.5074,-0.1278",
+            "51.5074° N, 0.1278° W" to "https://www.google.com/maps?q=51.5074%C2%B0%20N,%200.1278%C2%B0%20W",
+            "51° 30' 26.64\" N 0° 7' 40.08\" W" to "https://www.google.com/maps?q=51%C2%B0%2030'%2026.64%22%20N,0%C2%B0%207'%2040.08%22%20W",
+            "51° 30' 26.64\" N, 0° 7' 40.08\" W" to "https://www.google.com/maps?q=51%C2%B0%2030'%2026.64%22%20N,0%C2%B0%207'%2040.08%22%20W",
+            "51° 30' 26\" N 0° 7' 40\" W" to "https://www.google.com/maps?q=51%C2%B0%2030'%2026%22%20N,0%C2%B0%207'%2040%22%20W",
+            "51° 30' 26\" N, 0° 7' 40\" W" to "https://www.google.com/maps?q=51%C2%B0%2030'%2026%22%20N,0%C2%B0%207'%2040%22%20W",
+            "51° 30' N 0° 7' W" to "https://www.google.com/maps?q=51%C2%B0%2030'%20N,0%C2%B0%207'%20W",
+            "51° 30' N, 0° 7' W" to "https://www.google.com/maps?q=51%C2%B0%2030'%20N,0%C2%B0%207'%20W",
+            "51d 30m 26.64s N 0d 7m 40.08s W" to "https://www.google.com/maps?q=51%C2%B0%2030'%2026.64%22%20N,0%C2%B0%207'%2040.08%22%20W",
+            "51d 30m 26.64s N, 0d 7m 40.08s W" to "https://www.google.com/maps?q=51%C2%B0%2030'%2026.64%22%20N,0%C2%B0%207'%2040.08%22%20W",
+            "51d 30m 26s N 0d 7m 40s W" to "https://www.google.com/maps?q=51%C2%B0%2030'%2026%22%20N,0%C2%B0%207'%2040%22%20W",
+            "51d 30m 26s N, 0d 7m 40s W" to "https://www.google.com/maps?q=51%C2%B0%2030'%2026%22%20N,0%C2%B0%207'%2040%22%20W",
+            "51d 30m N 0d 7m W" to "https://www.google.com/maps?q=51%C2%B0%2030'%20N,0%C2%B0%207'%20W",
+            "51d 30m N, 0d 7m W" to "https://www.google.com/maps?q=51%C2%B0%2030'%20N,0%C2%B0%207'%20W",
+        )
+
+        examples.forEach { (coordinates, expectedUrl) ->
+            assertEquals(
+                coordinates,
+                expectedUrl,
+                textToUrl.toUrl("", 1, 1, coordinates),
+            )
+        }
+    }
+
+    @Test
+    fun `normalizes compact letter-based coordinates with southern and eastern hemispheres`() {
+        assertEquals(
+            "https://www.google.com/maps?q=33%C2%B0%2051'%2031.2%22%20S,151%C2%B0%2012'%2051%22%20E",
+            textToUrl.toUrl("", 1, 1, "33d51m31.2sS,151d12m51sE"),
+        )
+        assertEquals(
+            "https://www.google.com/maps?q=33%C2%B0%2051'%20s,151%C2%B0%2012'%20e",
+            textToUrl.toUrl("", 1, 1, "33d51ms,151d12me"),
+        )
+    }
+
+    @Test
     fun `returns a calendar https url in the middle of text`() {
         assertEquals(
             "https://calendar.google.com/calendar/u/0/r",

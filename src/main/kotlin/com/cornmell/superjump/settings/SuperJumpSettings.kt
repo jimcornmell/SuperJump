@@ -54,7 +54,7 @@ class SuperJumpSettings : SerializablePersistentStateComponent<SuperJumpSettings
     }
 
     companion object {
-        private const val CURRENT_VERSION = 2
+        private const val CURRENT_VERSION = 3
 
         private val defaultRuntime: List<Jumper> by lazy { toRuntimeJumpers(defaultJumpers()) }
 
@@ -86,16 +86,35 @@ class SuperJumpSettings : SerializablePersistentStateComponent<SuperJumpSettings
         /** Add one step per version here when defaults change. */
         private fun migrate(state: State): State {
             val jumpers =
-                if (state.version < 2) {
-                    val migrated = listOf("IP Address", "MAC Address").fold(state.jumpers) { current, name ->
-                        addNewJumper(current, name)
+                buildList {
+                    var migrated = state.jumpers
+
+                    if (state.version < 2) {
+                        migrated = listOf("IP Address", "MAC Address").fold(migrated) { current, name ->
+                            addNewJumper(current, name)
+                        }
+                        thisLogger().info("Migrating SuperJumpSettings to version 2: adding IP Address and MAC Address jumpers")
                     }
-                    if (migrated != state.jumpers) {
-                        thisLogger().warn("Migrating SuperJumpSettings to version 2: adding IP Address and MAC Address jumpers")
+
+                    if (state.version < 3) {
+                        migrated = listOf(
+                            "Latitude and Longitude",
+                            "Latitude and Longitude Degrees",
+                            "Latitude and Longitude D/M",
+                            "Latitude and Longitude D/M/S",
+                            "Latitude and Longitude DMS",
+                            "Latitude and Longitude Symbol DM",
+                            "Latitude and Longitude Symbol DMS",
+                            "UK Postcode",
+                            "US ZIP Code",
+                        ).fold(migrated) { current, name ->
+                            addNewJumper(current, name)
+                        }
+
+                        thisLogger().info("Migrating SuperJumpSettings to version 3: adding latitude and longitude jumpers")
                     }
-                    migrated
-                } else {
-                    state.jumpers
+
+                    addAll(migrated)
                 }
 
             return state.copy(jumpers = jumpers, version = CURRENT_VERSION)
@@ -184,6 +203,60 @@ class SuperJumpSettings : SerializablePersistentStateComponent<SuperJumpSettings
                     name = "MAC Address",
                     regex = """(?<![0-9A-Fa-f])((?:[0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}|(?:[0-9A-Fa-f]{4}\.){2}[0-9A-Fa-f]{4})(?![0-9A-Fa-f])""",
                     url = $$"https://maclookup.app/search/result?mac=$1",
+                ),
+                JumperState(
+                    enabled = true,
+                    name = "UK Postcode",
+                    regex = """(?i)\b((?:GIR ?0AA|(?:(?:[A-PR-UWYZ][0-9][0-9]?|[A-PR-UWYZ][A-HK-Y][0-9][0-9]?|[A-PR-UWYZ][0-9][A-HJKSTUW]|[A-PR-UWYZ][A-HK-Y][0-9][ABEHMNPRVWXY])) ?[0-9][ABD-HJLNP-UW-Z]{2}))\b""",
+                    url = $$"https://www.google.com/maps?q=$1",
+                ),
+                JumperState(
+                    enabled = true,
+                    name = "US ZIP Code",
+                    regex = """(?<![0-9])([0-9]{5}(?:-[0-9]{4})?)(?![0-9])""",
+                    url = $$"https://www.google.com/maps/search/?api=1&query=$1%2C+USA",
+                ),
+                JumperState(
+                    enabled = true,
+                    name = "Latitude and Longitude",
+                    regex = """(?<![\d.])([+-]?(?:(?:[0-8]?[0-9]|90)(?:\.[0-9]+)?))\s*(?:,\s*|\s+)([+-]?(?:(?:[0-9]{1,2}|1[0-7][0-9]|180)(?:\.[0-9]+)?))(?![\d.])""",
+                    url = $$"https://www.google.com/maps?q=$1,$2",
+                ),
+                JumperState(
+                    enabled = true,
+                    name = "Latitude and Longitude Degrees",
+                    regex = """(?<![A-Za-z0-9])((?:[0-8]?[0-9]|90)(?:\.[0-9]+)?)[°\s]+([NnSs])\s*,?\s*((?:[0-9]{1,2}|1[0-7][0-9]|180)(?:\.[0-9]+)?)[°\s]+([EeWw])(?![A-Za-z0-9])""",
+                    url = $$"https://www.google.com/maps?q=$1%C2%B0%20$2,%20$3%C2%B0%20$4",
+                ),
+                JumperState(
+                    enabled = true,
+                    name = "Latitude and Longitude Symbol DM",
+                    regex = """(?<![A-Za-z0-9])((?:[0-8]?[0-9]|90)°\s*(?:[0-5]?[0-9])['′]\s*[NnSs])\s*,?\s*((?:[0-9]{1,2}|1[0-7][0-9]|180)°\s*(?:[0-5]?[0-9])['′]\s*[EeWw])(?![A-Za-z0-9])""",
+                    url = $$"https://www.google.com/maps?q=$1,$2",
+                ),
+                JumperState(
+                    enabled = true,
+                    name = "Latitude and Longitude Symbol DMS",
+                    regex = """(?<![A-Za-z0-9])((?:[0-8]?[0-9]|90)°\s*(?:[0-5]?[0-9])['′]\s*(?:[0-5]?[0-9](?:\.[0-9]+)?)[\"″]\s*[NnSs])\s*,?\s*((?:[0-9]{1,2}|1[0-7][0-9]|180)°\s*(?:[0-5]?[0-9])['′]\s*(?:[0-5]?[0-9](?:\.[0-9]+)?)[\"″]\s*[EeWw])(?![A-Za-z0-9])""",
+                    url = $$"https://www.google.com/maps?q=$1,$2",
+                ),
+                JumperState(
+                    enabled = true,
+                    name = "Latitude and Longitude D/M",
+                    regex = """(?<![A-Za-z0-9])([0-8]?[0-9]|90)d\s*([0-5]?[0-9])m\s*([NnSs])\s*,?\s*([0-9]{1,2}|1[0-7][0-9]|180)d\s*([0-5]?[0-9])m\s*([EeWw])(?![A-Za-z0-9])""",
+                    url = $$"https://www.google.com/maps?q=$1%C2%B0%20$2'%20$3,$4%C2%B0%20$5'%20$6",
+                ),
+                JumperState(
+                    enabled = true,
+                    name = "Latitude and Longitude D/M/S",
+                    regex = """(?<![A-Za-z0-9])([0-8]?[0-9]|90)d\s*([0-5]?[0-9])m\s*([0-5]?[0-9](?:\.[0-9]+)?)s\s*([NnSs])\s*,?\s*([0-9]{1,2}|1[0-7][0-9]|180)d\s*([0-5]?[0-9])m\s*([0-5]?[0-9](?:\.[0-9]+)?)s\s*([EeWw])(?![A-Za-z0-9])""",
+                    url = $$"https://www.google.com/maps?q=$1%C2%B0%20$2'%20$3%22%20$4,$5%C2%B0%20$6'%20$7%22%20$8",
+                ),
+                JumperState(
+                    enabled = true,
+                    name = "Latitude and Longitude DMS",
+                    regex = """(?<![A-Za-z0-9])((?:(?:[0-8]?[0-9]|90)°\s*(?:[0-5]?[0-9])['\s]+\s*(?:[0-5]?[0-9](?:\.[0-9]+)?)[\"\s]*(?:[NnSs]))|(?:(?:[0-8]?[0-9]|90)d\s*(?:[0-5]?[0-9])m\s*(?:[0-5]?[0-9](?:\.[0-9]+)?)s\s*[NnSs]))\s*,?\s*((?:(?:[0-9]{1,2}|1[0-7][0-9]|180)°\s*(?:[0-5]?[0-9])['\s]+\s*(?:[0-5]?[0-9](?:\.[0-9]+)?)[\"\s]*(?:[EeWw]))|(?:(?:[0-9]{1,2}|1[0-7][0-9]|180)d\s*(?:[0-5]?[0-9])m\s*(?:[0-5]?[0-9](?:\.[0-9]+)?)s\s*[EeWw]))(?![A-Za-z0-9])""",
+                    url = $$"https://www.google.com/maps?q=$1,$2",
                 ),
                 JumperState(
                     enabled = true,
